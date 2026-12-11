@@ -6,7 +6,7 @@
     <title>Silent Random Radio</title>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="description" content="One button. A random internet radio station, crossfaded silently." />
-    <link rel="stylesheet" href="./style.css?v=12" />
+    <link rel="stylesheet" href="./style.css?v=13" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
@@ -41,6 +41,7 @@
           </button>
         </div>
         <div class="meta">
+          <p id="station" class="station"></p>
           <button id="info" class="chunky info" type="button"
                   data-visible="false" aria-label="Show station name"
                   aria-controls="station" aria-expanded="false"
@@ -65,7 +66,6 @@
               </svg>
             </span>
           </button>
-          <p id="station" class="station"></p>
         </div>
       </div>
     </main>

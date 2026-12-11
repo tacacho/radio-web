@@ -80,3 +80,8 @@ It reads `/home/opencode/radio/stations.json` by default; override with
 This is entirely AI and vibecoded. The code, design and copy were produced by
 an AI assistant through conversational iteration, with human direction and
 review.
+
+## Credits
+
+Atkinson Hyperlegible is © Braille Institute of America, Inc., licensed under
+the SIL Open Font License 1.1. The license text is in `fonts/OFL.txt`.

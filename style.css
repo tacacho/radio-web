@@ -19,6 +19,22 @@
   --bevel-dark: var(--crust);
 }
 
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/atkinson-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/atkinson-700.woff2") format("woff2");
+}
+
 * {
   box-sizing: border-box;
 }
@@ -32,7 +48,8 @@ body {
   margin: 0;
   background: var(--base);
   color: var(--text);
-  font-family: Tahoma, "MS Sans Serif", Verdana, Geneva, sans-serif;
+  font-family: "Atkinson Hyperlegible", Tahoma, "MS Sans Serif", Verdana,
+    Geneva, sans-serif;
   display: grid;
   place-items: center;
   -webkit-tap-highlight-color: transparent;
@@ -155,15 +172,17 @@ body {
 }
 
 .meta {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 6px;
 }
 
 .station {
   margin: 0;
-  width: min(48vw, 150px);
+  flex: 1;
+  min-width: 0;
   height: 38px;
   display: flex;
   align-items: center;
