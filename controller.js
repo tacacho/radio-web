@@ -133,6 +133,18 @@ export class RandomRadio {
       return;
     }
   }
+
+  stop() {
+    this.generation += 1;
+    this.starting = false;
+    for (const deck of this.decks) deck.stop();
+    this.current = null;
+    this.active = 0;
+    this.ui.station(null);
+    this.ui.state("idle");
+    this.ui.status("");
+    console.info("[radio] stopped");
+  }
 }
 
 export { ATTEMPTS, READY_TIMEOUT_MS, XFADE_SECONDS, FADE_IN_SECONDS };

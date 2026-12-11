@@ -1,7 +1,8 @@
-import { Deck, ElementDeck } from "./audio.js?v=7";
-import { RandomRadio } from "./controller.js?v=7";
+import { Deck, ElementDeck } from "./audio.js?v=8";
+import { RandomRadio } from "./controller.js?v=8";
 
 const button = document.getElementById("random");
+const stopButton = document.getElementById("stop");
 const infoButton = document.getElementById("info");
 const stationLabel = document.getElementById("station");
 const statusLabel = document.getElementById("status");
@@ -44,10 +45,13 @@ infoButton.addEventListener("click", toggleStationName);
 const ui = {
   station(station) {
     currentStation = station;
-    stationLabel.textContent = station.name;
+    stationLabel.textContent = station ? station.name : "";
     // A new station always hides the name again: the ? button is the only
     // way to reveal it.
     hideStationName();
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.playbackState = station ? "playing" : "none";
+    }
   },
   status(text) {
     statusLabel.textContent = text;
@@ -164,6 +168,9 @@ async function setup() {
 }
 
 button.addEventListener("click", start);
+stopButton.addEventListener("click", () => {
+  if (radio) radio.stop();
+});
 
 if ("mediaSession" in navigator) {
   try {
