@@ -7,7 +7,7 @@
 
 const ATTEMPTS = 3;
 const READY_TIMEOUT_MS = 6000;
-const XFADE_SECONDS = 5.0;
+const XFADE_SECONDS = 2.5;
 const FADE_IN_SECONDS = 2.0;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

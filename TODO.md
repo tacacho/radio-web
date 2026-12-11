@@ -18,6 +18,16 @@
   - GitHub Pages alone cannot provide the live shared-control version; the
     clock-schedule version is the only serverless option.
 
+- [ ] **Low-data version.** A variant (or `?lowdata=1` mode) whose whole
+  station pool is SomaFM 32 kbps streams, to minimise bandwidth on slow or
+  metered connections. Needs a second station list; the current SomaFM entry
+  already points at a 128 kbps stream.
+
+- [ ] **Buffering diagnostics in the wild.** The debug panel is now on by
+  default; keep collecting `rs/net/buf` values from Firefox Focus on low-end
+  phones to decide whether the native path needs a shorter crossfade or a
+  sequential handoff.
+
 ## To-do
 
 - [ ] PWA service worker for the offline app shell (streams still need net).

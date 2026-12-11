@@ -73,3 +73,9 @@ It reads `/home/opencode/radio/stations.json` by default; override with
   Firefox. Desktop and Android Chrome are the target.
 - Streams can go offline or change URL. The app retries and keeps the current
   station, but the bundled list may eventually need updating.
+
+## AI disclosure
+
+This is entirely AI and vibecoded. The code, design and copy were produced by
+an AI assistant through conversational iteration, with human direction and
+review.

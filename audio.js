@@ -1,13 +1,16 @@
-// Two-deck Web Audio player for live radio streams.
+// Audio decks for live radio streams.
 //
-// Each deck is an <audio> element routed through a compressor, a soft-clip
-// limiter and a gain node. Crossfades are scheduled on the gain params with
-// equal-power curves, so they are sample-accurate and never depend on a JS
-// timer tick.
+// ElementDeck is the simple, mobile-friendly path: plain <audio> elements,
+// native decoding, fades done with element volume. It is the default.
+//
+// Deck is the "hifi" path: each element routed through a compressor and a
+// gain node with scheduled equal-power crossfades. Enabled with ?hifi=1.
 
-const XFADE_SECONDS = 5.0;
 const FADE_IN_SECONDS = 2.0;
 const EQ_POINTS = 101;
+const TICK_MS = 50;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function equalPowerCurves(points = EQ_POINTS) {
   const fadeOut = new Float32Array(points);
@@ -31,6 +34,145 @@ function risingCurve(points = EQ_POINTS) {
 const EQ = equalPowerCurves();
 const RISE = risingCurve();
 
+function bufferedAhead(el) {
+  try {
+    const ranges = el.buffered;
+    if (!ranges.length) return 0;
+    return Math.max(0, ranges.end(ranges.length - 1) - el.currentTime);
+  } catch (error) {
+    return 0;
+  }
+}
+
+// Ready means playing *and* actually advancing, so we never fade into a
+// stream that stalls the moment it starts.
+async function waitForAdvancingPlayback(el, timeoutMs) {
+  const deadline = performance.now() + timeoutMs;
+  let firstTime = null;
+  while (performance.now() < deadline) {
+    if (el.error) return false;
+    if (el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA && !el.paused) {
+      if (firstTime === null || el.currentTime < firstTime) {
+        firstTime = el.currentTime;
+      } else if (el.currentTime - firstTime >= 0.3) {
+        return true;
+      }
+    } else {
+      firstTime = null;
+    }
+    await sleep(100);
+  }
+  return false;
+}
+
+function describe(el, extra) {
+  return `${extra} paused=${el.paused} rs=${el.readyState} ` +
+    `net=${el.networkState} t=${el.currentTime.toFixed(1)} ` +
+    `buf=${bufferedAhead(el).toFixed(1)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Default path: native <audio>, no Web Audio graph at all.
+
+export class ElementDeck {
+  constructor(element) {
+    this.el = element;
+    this.el.preload = "none";
+    this.el.setAttribute("playsinline", "");
+    this.station = null;
+    this._timer = null;
+  }
+
+  get error() {
+    return this.el.error;
+  }
+
+  load(station) {
+    this._cancel();
+    this.station = station;
+    this.el.volume = 0;
+    this.el.src = station.url;
+    this.el.load();
+  }
+
+  play() {
+    return this.el.play();
+  }
+
+  waitUntilReady(timeoutMs) {
+    return waitForAdvancingPlayback(this.el, timeoutMs);
+  }
+
+  _cancel() {
+    if (this._timer !== null) {
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+  }
+
+  _rampTo(target, seconds) {
+    this._cancel();
+    const from = this.el.volume;
+    const steps = Math.max(1, Math.round((seconds * 1000) / TICK_MS));
+    let step = 0;
+    this._timer = setInterval(() => {
+      step += 1;
+      const value = from + (target - from) * (step / steps);
+      this.el.volume = Math.min(1, Math.max(0, value));
+      if (step >= steps) this._cancel();
+    }, TICK_MS);
+  }
+
+  fadeIn(seconds = FADE_IN_SECONDS) {
+    this._rampTo(1, seconds);
+  }
+
+  crossfadeTo(other, seconds) {
+    this._cancel();
+    other._cancel();
+    const outStart = this.el.volume;
+    const inStart = other.el.volume;
+    const steps = Math.max(1, Math.round((seconds * 1000) / TICK_MS));
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      const angle = (step / steps) * (Math.PI / 2);
+      this.el.volume = Math.min(1, outStart * Math.cos(angle));
+      other.el.volume = Math.min(
+        1, inStart + (1 - inStart) * Math.sin(angle)
+      );
+      if (step >= steps) {
+        clearInterval(timer);
+        if (this._timer === timer) this._timer = null;
+        if (other._timer === timer) other._timer = null;
+      }
+    }, TICK_MS);
+    this._timer = timer;
+    other._timer = timer;
+  }
+
+  restoreGain() {
+    this._rampTo(1, 0.15);
+  }
+
+  stop() {
+    this._cancel();
+    this.el.pause();
+    this.el.removeAttribute("src");
+    this.el.load();
+    this.el.volume = 0;
+    this.station = null;
+  }
+
+  debugLine(showName = false) {
+    const name = showName && this.station ? this.station.id : "-";
+    return describe(this.el, `${name.padEnd(16)} mode=basic vol=${this.el.volume.toFixed(2)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hifi path: Web Audio compressor + scheduled equal-power gain curves.
+
 export class Deck {
   constructor(element, context, destination) {
     this.el = element;
@@ -43,9 +185,6 @@ export class Deck {
 
     this.source = context.createMediaElementSource(this.el);
 
-    // Gentle level control: quiet stations and loud adverts end up closer
-    // together. No makeup gain and no waveshaper: on mobile the oversampled
-    // shaper was adding distortion and CPU cost.
     this.compressor = context.createDynamicsCompressor();
     this.compressor.threshold.value = -20;
     this.compressor.knee.value = 20;
@@ -75,32 +214,12 @@ export class Deck {
     return this.el.play();
   }
 
-  isReady() {
-    const el = this.el;
-    return (
-      !el.error &&
-      el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
-      !el.paused &&
-      el.currentTime > 0
-    );
-  }
-
   waitUntilReady(timeoutMs) {
-    return new Promise((resolve) => {
-      const deadline = performance.now() + timeoutMs;
-      const tick = () => {
-        if (this.el.error) return resolve(false);
-        if (this.isReady()) return resolve(true);
-        if (performance.now() >= deadline) return resolve(false);
-        setTimeout(tick, 100);
-      };
-      tick();
-    });
+    return waitForAdvancingPlayback(this.el, timeoutMs);
   }
 
   // Hard reset an automated param: drop every scheduled event (including a
-  // running setValueCurveAtTime, which cancelAndHoldAtTime leaves in place in
-  // Firefox) and pin it to its current value. Never throws on curve overlap.
+  // running setValueCurveAtTime) and pin it to its current value.
   reset(param) {
     const now = this.ctx.currentTime;
     const value = param.value;
@@ -109,8 +228,6 @@ export class Deck {
     return now;
   }
 
-  // Schedule a curve, falling back to a snap at the end value if the browser
-  // rejects it because of an overlapping automation event.
   curve(param, values, start, seconds) {
     try {
       param.setValueCurveAtTime(values, start, seconds);
@@ -127,11 +244,10 @@ export class Deck {
   fadeIn(seconds = FADE_IN_SECONDS) {
     const param = this.gain.gain;
     const now = this.reset(param);
-    // Start just after the reset event so the curve cannot overlap it.
     this.curve(param, RISE, now + 0.02, seconds);
   }
 
-  crossfadeTo(other, seconds = XFADE_SECONDS) {
+  crossfadeTo(other, seconds) {
     const out = this.gain.gain;
     const inn = other.gain.gain;
     const outValue = out.value;
@@ -150,7 +266,6 @@ export class Deck {
     other.curve(inn, inCurve, now + 0.02, seconds);
   }
 
-  // Undo a half-finished fade: pin the current gain and ramp back to full.
   restoreGain() {
     const param = this.gain.gain;
     const now = this.reset(param);
@@ -172,11 +287,10 @@ export class Deck {
     }
   }
 
-  debugLine() {
-    const gain = this.gain.gain.value.toFixed(2);
-    const station = (this.station ? this.station.id : "-").padEnd(16);
-    return `${station} gain=${gain} paused=${this.el.paused} rs=${this.el.readyState} t=${this.el.currentTime.toFixed(1)}`;
+  debugLine(showName = false) {
+    const name = showName && this.station ? this.station.id : "-";
+    return describe(this.el, `${name.padEnd(16)} mode=hifi gain=${this.gain.gain.value.toFixed(2)}`);
   }
 }
 
-export { XFADE_SECONDS, FADE_IN_SECONDS };
+export { FADE_IN_SECONDS };
