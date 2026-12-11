@@ -18,13 +18,28 @@
   - GitHub Pages alone cannot provide the live shared-control version; the
     clock-schedule version is the only serverless option.
 
+- [ ] **Themed URLs.** Let a shared link select a station subset, e.g.
+  `tacacho.github.io/radio-web/#reggae` plays only reggae stations.
+  - A `themes.json` maps a tag to station IDs; the master `stations.json`
+    stays the single source of truth for names and URLs.
+  - Normalise the hash (trim, URL-decode, lowercase). Unknown or empty tags
+    fall back to the full pool.
+  - Listen for `hashchange`; the new theme applies to the next press, not to
+    the stream already playing.
+  - A single-station theme replays that station; missing station IDs are
+    ignored.
+  - STOP/PLAY resumes the remembered station only if it is still in the
+    active theme.
+  - The user supplies each theme's station list.
+  - Could also expose `#lowdata` as the 32 kbps pool.
+
 - [ ] **Low-data version.** A variant (or `?lowdata=1` mode) whose whole
   station pool is SomaFM 32 kbps streams, to minimise bandwidth on slow or
   metered connections. Needs a second station list; the current SomaFM entry
   already points at a 128 kbps stream.
 
-- [ ] **Buffering diagnostics in the wild.** The debug panel is now on by
-  default; keep collecting `rs/net/buf` values from Firefox Focus on low-end
+- [ ] **Buffering diagnostics in the wild.** The debug panel (`?debug=1`) gives
+  `rs/net/buf` values; keep collecting them from Firefox Focus on low-end
   phones to decide whether the native path needs a shorter crossfade or a
   sequential handoff.
 
