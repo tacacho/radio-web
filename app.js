@@ -1,5 +1,5 @@
-import { Deck, ElementDeck } from "./audio.js?v=12";
-import { RandomRadio } from "./controller.js?v=12";
+import { Deck, ElementDeck } from "./audio.js?v=15";
+import { RandomRadio } from "./controller.js?v=15";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");
@@ -17,27 +17,27 @@ let context = null;
 let radio = null;
 let decks = [];
 let currentStation = null;
+let revealStation = false;
 let debugEl = null;
 
-function hideStationName() {
-  stationLabel.classList.remove("show");
-  infoButton.dataset.visible = "false";
-  infoButton.setAttribute("aria-expanded", "false");
-  infoButton.setAttribute("aria-pressed", "false");
-  infoButton.setAttribute("aria-label", "Show station name");
+function renderStationName() {
+  // The box never collapses: it shows a placeholder unless the eye is on and
+  // a station exists. Long names are truncated by CSS.
+  const placeholder = "------";
+  stationLabel.textContent =
+    revealStation && currentStation ? currentStation.name : placeholder;
+  infoButton.dataset.visible = String(revealStation);
+  infoButton.setAttribute("aria-expanded", String(revealStation));
+  infoButton.setAttribute("aria-pressed", String(revealStation));
+  infoButton.setAttribute(
+    "aria-label",
+    revealStation ? "Hide station name" : "Show station name"
+  );
 }
 
 function toggleStationName() {
-  if (stationLabel.classList.contains("show")) {
-    hideStationName();
-    return;
-  }
-  stationLabel.textContent = currentStation ? currentStation.name : "–";
-  stationLabel.classList.add("show");
-  infoButton.dataset.visible = "true";
-  infoButton.setAttribute("aria-expanded", "true");
-  infoButton.setAttribute("aria-pressed", "true");
-  infoButton.setAttribute("aria-label", "Hide station name");
+  revealStation = !revealStation;
+  renderStationName();
 }
 
 infoButton.addEventListener("click", toggleStationName);
@@ -45,10 +45,9 @@ infoButton.addEventListener("click", toggleStationName);
 const ui = {
   station(station) {
     currentStation = station;
-    stationLabel.textContent = station ? station.name : "";
-    // A new station always hides the name again: the eye is the only way
-    // to reveal it.
-    hideStationName();
+    // If the eye is on, the new station stays visible; if it is off, the
+    // name never appears.
+    renderStationName();
   },
   state(state) {
     button.dataset.state = state;
@@ -137,7 +136,7 @@ async function setup() {
     const stations = await loadStations();
     radio = new RandomRadio(stations, decks, ui);
     if (debug) window.__radio = { radio, decks, ui, context, useBasic };
-    stationLabel.textContent = "";
+    renderStationName();
     button.disabled = false;
     stopButton.disabled = false;
   } catch (error) {

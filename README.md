@@ -20,9 +20,10 @@ seconds to buffer; the first press needs a real click because browsers block
 autoplay.
 
 Add `?debug=1` to the URL to show a live readout of both decks (station, gain,
-paused state, buffer time). The interface is icon-only: the station name never
-appears on screen unless you press the eye button, and starting a new station
-hides it again.
+paused state, buffer time). The interface is icon-only: the station box shows
+`------` until you toggle the eye, and the eye stays on across station changes.
+Long station names are truncated. STOP remembers the station, so the next press
+of the play button resumes it.
 
 ## Deploy to GitHub Pages
 

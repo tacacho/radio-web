@@ -181,7 +181,8 @@ body {
 
 .station {
   margin: 0;
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   height: 38px;
   display: flex;
@@ -199,11 +200,6 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  visibility: hidden;
-}
-
-.station.show {
-  visibility: visible;
 }
 
 .info {

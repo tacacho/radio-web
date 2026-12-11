@@ -28,6 +28,7 @@ export class RandomRadio {
     this.ui = ui;
     this.active = 0; // index of the deck holding the committed station
     this.current = null;
+    this.resumeStation = null; // remembered across STOP
     this.generation = 0;
     this.starting = false;
   }
@@ -70,8 +71,15 @@ export class RandomRadio {
       // Keep trying until a new station actually plays. The current station
       // stays audible the whole time.
       let round = 0;
+      let preferred = this.resumeStation;
       while (gen === this.generation) {
-        const list = shuffle(pool).slice(0, ATTEMPTS);
+        let list = shuffle(pool).slice(0, ATTEMPTS);
+        if (preferred) {
+          // After STOP, the next press replays the station that was playing.
+          list = [preferred, ...list.filter((s) => s.id !== preferred.id)]
+            .slice(0, ATTEMPTS);
+          preferred = null;
+        }
 
         for (const station of list) {
           if (gen !== this.generation) return;
@@ -111,6 +119,7 @@ export class RandomRadio {
           active.stop();
           this.active = 1 - this.active;
           this.current = station;
+          this.resumeStation = null;
           this.starting = false;
           this.ui.station(station);
           this.ui.state("playing");
@@ -135,6 +144,8 @@ export class RandomRadio {
     this.generation += 1;
     this.starting = false;
     for (const deck of this.decks) deck.stop();
+    // Remember what was on so the next press can resume it.
+    if (this.current) this.resumeStation = this.current;
     this.current = null;
     this.active = 0;
     this.ui.station(null);
