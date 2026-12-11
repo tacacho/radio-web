@@ -59,16 +59,19 @@ export class RandomRadio {
     );
     if (!pool.length) {
       this.starting = false;
+      this.ui.state("error");
       this.ui.status("No other stations available");
       return;
     }
+
+    this.ui.status("");
+    this.ui.state("tuning");
 
     try {
       // Keep trying until a new station actually plays. The current station
       // stays audible the whole time.
       let round = 0;
       while (gen === this.generation) {
-        this.ui.status(round === 0 ? "Tuning…" : "Still tuning…");
         const list = shuffle(pool).slice(0, ATTEMPTS);
 
         for (const station of list) {
@@ -86,6 +89,7 @@ export class RandomRadio {
           if (!ready) {
             if (playError && playError.name === "NotAllowedError") {
               // Retrying cannot help until the user interacts again.
+              this.ui.state("error");
               this.ui.status("Tap the button again to allow audio");
               this.starting = false;
               idle.stop();
@@ -111,7 +115,7 @@ export class RandomRadio {
           this.starting = false;
           this.ui.station(station);
           this.ui.status("");
-          this.ui.playing(true);
+          this.ui.state("playing");
           console.info("[radio] playing", station.id);
           return;
         }
@@ -121,10 +125,10 @@ export class RandomRadio {
         await sleep(Math.min(2000 * round, 10000));
       }
     } catch (error) {
-      // Never leave the UI stuck on "Tuning…" if a browser audio call throws.
+      // Never leave the UI stuck in the tuning colour if an audio call throws.
       console.error("[radio] switch failed", error);
       this.starting = false;
-      this.ui.playing(this.current !== null);
+      this.ui.state("error");
       this.ui.status("Audio error");
       return;
     }

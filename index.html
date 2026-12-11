@@ -6,13 +6,14 @@
     <title>Silent Random Radio</title>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="description" content="One button. A random internet radio station, crossfaded silently." />
-    <link rel="stylesheet" href="./style.css?v=6" />
+    <link rel="stylesheet" href="./style.css?v=7" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
   <body>
     <main class="stage">
-      <button id="random" class="random" type="button" aria-label="Play a random station">
+      <button id="random" class="random" type="button" data-state="idle"
+              aria-label="Play a random station">
         <span class="glyph" aria-hidden="true">◉</span>
         <span class="label">RANDOM</span>
       </button>
@@ -28,6 +29,6 @@
     <audio id="deck-a" preload="none" playsinline></audio>
     <audio id="deck-b" preload="none" playsinline></audio>
 
-    <script type="module" src="./app.js?v=6"></script>
+    <script type="module" src="./app.js?v=7"></script>
   </body>
 </html>

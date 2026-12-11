@@ -1,5 +1,5 @@
-import { Deck, ElementDeck } from "./audio.js?v=6";
-import { RandomRadio } from "./controller.js?v=6";
+import { Deck, ElementDeck } from "./audio.js?v=7";
+import { RandomRadio } from "./controller.js?v=7";
 
 const button = document.getElementById("random");
 const infoButton = document.getElementById("info");
@@ -52,8 +52,8 @@ const ui = {
   status(text) {
     statusLabel.textContent = text;
   },
-  playing(on) {
-    button.classList.toggle("is-playing", on);
+  state(state) {
+    button.dataset.state = state;
   },
 };
 
@@ -73,7 +73,7 @@ function start() {
   radio.press().catch((error) => {
     console.error(error);
     statusLabel.textContent = "Audio error";
-    button.classList.remove("is-playing");
+    button.dataset.state = "error";
   });
 }
 

@@ -41,6 +41,7 @@ body {
 }
 
 .random {
+  position: relative;
   width: min(62vw, 232px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -59,10 +60,42 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition:
     transform 120ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease;
+    border-color 450ms ease,
+    box-shadow 450ms ease,
+    color 450ms ease;
   touch-action: manipulation;
+}
+
+.random::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 450ms ease;
+}
+
+.random[data-state="tuning"]::after {
+  animation: tuning-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes tuning-pulse {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .random[data-state="tuning"]::after {
+    animation: none;
+    opacity: 0.3;
+  }
 }
 
 .random:hover:not(:disabled) {
@@ -83,13 +116,33 @@ body {
   cursor: wait;
 }
 
-.random.is-playing {
+.random[data-state="playing"] {
   border-color: var(--green);
   color: var(--green);
   box-shadow:
     0 18px 40px rgba(0, 0, 0, 0.45),
     0 0 0 6px rgba(166, 227, 161, 0.08),
     0 0 42px rgba(166, 227, 161, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.random[data-state="tuning"] {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 6px rgba(249, 226, 175, 0.07),
+    0 0 42px rgba(249, 226, 175, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.random[data-state="error"] {
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 6px rgba(243, 139, 168, 0.07),
+    0 0 42px rgba(243, 139, 168, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -107,10 +160,11 @@ body {
 
 .meta {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 2.2rem;
+  gap: 0.5rem;
+  min-height: 3.4rem;
 }
 
 .station {
