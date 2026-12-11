@@ -6,7 +6,7 @@
     <title>Silent Random Radio</title>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="description" content="One button. A random internet radio station, crossfaded silently." />
-    <link rel="stylesheet" href="./style.css?v=8" />
+    <link rel="stylesheet" href="./style.css?v=10" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
@@ -16,7 +16,13 @@
         <div class="controls">
           <button id="random" class="chunky random" type="button"
                   data-state="idle" aria-label="Play a random station">
-            <span class="glyph" aria-hidden="true">◉</span>
+            <span class="transport" aria-hidden="true">
+              <svg viewBox="0 0 64 28" focusable="false">
+                <path d="M6 3 L28 14 L6 25 Z" />
+                <rect x="38" y="3" width="8" height="22" />
+                <rect x="50" y="3" width="8" height="22" />
+              </svg>
+            </span>
             <span class="label">RANDOM</span>
           </button>
           <button id="stop" class="chunky stop" type="button">
@@ -26,10 +32,10 @@
       </div>
 
       <div class="meta">
-        <p id="station" class="station"></p>
         <button id="info" class="chunky info" type="button"
                 aria-label="Show station name" aria-controls="station"
                 aria-expanded="false"><span>?</span></button>
+        <p id="station" class="station"></p>
       </div>
       <p id="status" class="status" aria-live="polite"></p>
     </main>
@@ -37,6 +43,6 @@
     <audio id="deck-a" preload="none" playsinline></audio>
     <audio id="deck-b" preload="none" playsinline></audio>
 
-    <script type="module" src="./app.js?v=8"></script>
+    <script type="module" src="./app.js?v=10"></script>
   </body>
 </html>

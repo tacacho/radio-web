@@ -1,5 +1,5 @@
-import { Deck, ElementDeck } from "./audio.js?v=8";
-import { RandomRadio } from "./controller.js?v=8";
+import { Deck, ElementDeck } from "./audio.js?v=10";
+import { RandomRadio } from "./controller.js?v=10";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");
@@ -156,7 +156,7 @@ async function setup() {
     radio = new RandomRadio(stations, decks, ui);
     if (debug) window.__radio = { radio, decks, ui, context, useBasic };
     stationLabel.textContent = "";
-    statusLabel.textContent = "Tap to start";
+    statusLabel.textContent = "";
     updateMediaSession();
     button.disabled = false;
   } catch (error) {

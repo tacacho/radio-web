@@ -88,10 +88,6 @@ body {
   box-shadow: inset 1px 1px 0 var(--crust);
 }
 
-.chunky:active > * {
-  transform: translate(1px, 1px);
-}
-
 .chunky:focus-visible {
   outline: 1px dotted var(--text);
   outline-offset: -6px;
@@ -112,9 +108,11 @@ body {
   gap: 0.4rem;
 }
 
-.random .glyph {
-  font-size: 2rem;
-  line-height: 1;
+.transport svg {
+  display: block;
+  width: 58px;
+  height: 26px;
+  fill: currentColor;
 }
 
 .random .label {
@@ -148,17 +146,30 @@ body {
 
 .meta {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 3.6rem;
+  justify-content: center;
+  gap: 6px;
 }
 
 .station {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  width: min(48vw, 170px);
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  background: var(--mantle);
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light)
+    var(--bevel-dark);
   color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   visibility: hidden;
 }
 
@@ -169,6 +180,7 @@ body {
 .info {
   width: 38px;
   height: 38px;
+  flex: 0 0 auto;
   font-size: 1rem;
 }
 
