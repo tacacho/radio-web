@@ -60,11 +60,10 @@ export class RandomRadio {
     if (!pool.length) {
       this.starting = false;
       this.ui.state("error");
-      this.ui.status("No other stations available");
+      console.warn("[radio] no other stations available");
       return;
     }
 
-    this.ui.status("");
     this.ui.state("tuning");
 
     try {
@@ -90,7 +89,7 @@ export class RandomRadio {
             if (playError && playError.name === "NotAllowedError") {
               // Retrying cannot help until the user interacts again.
               this.ui.state("error");
-              this.ui.status("Tap the button again to allow audio");
+              console.warn("[radio] playback blocked; tap again");
               this.starting = false;
               idle.stop();
               return;
@@ -114,7 +113,6 @@ export class RandomRadio {
           this.current = station;
           this.starting = false;
           this.ui.station(station);
-          this.ui.status("");
           this.ui.state("playing");
           console.info("[radio] playing", station.id);
           return;
@@ -129,7 +127,6 @@ export class RandomRadio {
       console.error("[radio] switch failed", error);
       this.starting = false;
       this.ui.state("error");
-      this.ui.status("Audio error");
       return;
     }
   }
@@ -142,7 +139,6 @@ export class RandomRadio {
     this.active = 0;
     this.ui.station(null);
     this.ui.state("idle");
-    this.ui.status("");
     console.info("[radio] stopped");
   }
 }

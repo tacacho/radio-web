@@ -6,7 +6,7 @@
     <title>Silent Random Radio</title>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="description" content="One button. A random internet radio station, crossfaded silently." />
-    <link rel="stylesheet" href="./style.css?v=10" />
+    <link rel="stylesheet" href="./style.css?v=12" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
@@ -16,33 +16,63 @@
         <div class="controls">
           <button id="random" class="chunky random" type="button"
                   data-state="idle" aria-label="Play a random station">
-            <span class="transport" aria-hidden="true">
-              <svg viewBox="0 0 64 28" focusable="false">
-                <path d="M6 3 L28 14 L6 25 Z" />
-                <rect x="38" y="3" width="8" height="22" />
-                <rect x="50" y="3" width="8" height="22" />
+            <span class="transport play-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false">
+                <path d="M8 4 L24 14 L8 24 Z" />
               </svg>
             </span>
-            <span class="label">RANDOM</span>
+            <span class="transport shuffle-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false">
+                <path d="M3 8h5c8 0 9 12 17 12" fill="none"
+                      stroke="currentColor" stroke-width="3" />
+                <path d="M3 20h5c8 0 9-12 17-12" fill="none"
+                      stroke="currentColor" stroke-width="3" />
+                <path d="M22 4l5 4-5 4z" />
+                <path d="M22 16l5 4-5 4z" />
+              </svg>
+            </span>
           </button>
-          <button id="stop" class="chunky stop" type="button">
-            <span>STOP</span>
+          <button id="stop" class="chunky stop" type="button" aria-label="Stop">
+            <span class="transport" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false">
+                <rect x="6" y="6" width="16" height="16" />
+              </svg>
+            </span>
           </button>
         </div>
+        <div class="meta">
+          <button id="info" class="chunky info" type="button"
+                  data-visible="false" aria-label="Show station name"
+                  aria-controls="station" aria-expanded="false"
+                  aria-pressed="false">
+            <span class="icon eye-open" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false">
+                <path fill-rule="evenodd"
+                  d="M14 6C7 6 2.5 14 2.5 14S7 22 14 22s11.5-8 11.5-8S21 6 14 6Zm0 12.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z" />
+                <circle cx="14" cy="14" r="2.2" />
+              </svg>
+            </span>
+            <span class="icon eye-closed" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false">
+                <path fill-rule="evenodd"
+                  d="M14 6C7 6 2.5 14 2.5 14S7 22 14 22s11.5-8 11.5-8S21 6 14 6Zm0 12.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z" />
+                <circle cx="14" cy="14" r="2.2" />
+                <rect x="1" y="12.4" width="26" height="3.2"
+                  transform="rotate(45 14 14)" stroke="var(--surface0)"
+                  stroke-width="3" />
+                <rect x="1" y="12.4" width="26" height="3.2"
+                  transform="rotate(45 14 14)" />
+              </svg>
+            </span>
+          </button>
+          <p id="station" class="station"></p>
+        </div>
       </div>
-
-      <div class="meta">
-        <button id="info" class="chunky info" type="button"
-                aria-label="Show station name" aria-controls="station"
-                aria-expanded="false"><span>?</span></button>
-        <p id="station" class="station"></p>
-      </div>
-      <p id="status" class="status" aria-live="polite"></p>
     </main>
 
     <audio id="deck-a" preload="none" playsinline></audio>
     <audio id="deck-b" preload="none" playsinline></audio>
 
-    <script type="module" src="./app.js?v=10"></script>
+    <script type="module" src="./app.js?v=12"></script>
   </body>
 </html>

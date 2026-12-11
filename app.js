@@ -1,17 +1,15 @@
-import { Deck, ElementDeck } from "./audio.js?v=10";
-import { RandomRadio } from "./controller.js?v=10";
+import { Deck, ElementDeck } from "./audio.js?v=12";
+import { RandomRadio } from "./controller.js?v=12";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");
 const infoButton = document.getElementById("info");
 const stationLabel = document.getElementById("station");
-const statusLabel = document.getElementById("status");
 
 const params = new URLSearchParams(location.search);
-const debugParam = params.get("debug");
-// Debug is on by default now; ?debug=0 hides it, ?debug=names shows station IDs.
-const debug = debugParam === null ? true : debugParam !== "0";
-const debugNames = debugParam === "names";
+// Debug is opt-in: the normal page is icon-only.
+const debug = params.has("debug");
+const debugNames = params.get("debug") === "names";
 // The native audio path is the default. ?hifi=1 brings back the Web Audio graph.
 const useBasic = !params.has("hifi");
 
@@ -23,7 +21,9 @@ let debugEl = null;
 
 function hideStationName() {
   stationLabel.classList.remove("show");
+  infoButton.dataset.visible = "false";
   infoButton.setAttribute("aria-expanded", "false");
+  infoButton.setAttribute("aria-pressed", "false");
   infoButton.setAttribute("aria-label", "Show station name");
 }
 
@@ -32,11 +32,11 @@ function toggleStationName() {
     hideStationName();
     return;
   }
-  stationLabel.textContent = currentStation
-    ? currentStation.name
-    : "Nothing playing yet";
+  stationLabel.textContent = currentStation ? currentStation.name : "–";
   stationLabel.classList.add("show");
+  infoButton.dataset.visible = "true";
   infoButton.setAttribute("aria-expanded", "true");
+  infoButton.setAttribute("aria-pressed", "true");
   infoButton.setAttribute("aria-label", "Hide station name");
 }
 
@@ -46,37 +46,20 @@ const ui = {
   station(station) {
     currentStation = station;
     stationLabel.textContent = station ? station.name : "";
-    // A new station always hides the name again: the ? button is the only
-    // way to reveal it.
+    // A new station always hides the name again: the eye is the only way
+    // to reveal it.
     hideStationName();
-    if ("mediaSession" in navigator) {
-      navigator.mediaSession.playbackState = station ? "playing" : "none";
-    }
-  },
-  status(text) {
-    statusLabel.textContent = text;
   },
   state(state) {
     button.dataset.state = state;
   },
 };
 
-function updateMediaSession() {
-  // Deliberately generic: the station name must not leak into OS media UI.
-  if (!("mediaSession" in navigator) || !("MediaMetadata" in window)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: "Silent Random Radio",
-    artist: "One button radio",
-    album: "Live internet radio",
-  });
-}
-
 function start() {
   if (!radio) return;
   if (context && context.state !== "running") context.resume();
   radio.press().catch((error) => {
     console.error(error);
-    statusLabel.textContent = "Audio error";
     button.dataset.state = "error";
   });
 }
@@ -101,10 +84,8 @@ function setupDebug() {
     const lines = decks.map(
       (deck, index) => `${index ? "B" : "A"} ${deck.debugLine(debugNames)}`
     );
-    lines.push(`status: ${statusLabel.textContent || "-"}`);
     lines.push(
-      `mode: ${useBasic ? "basic (native)" : "hifi (web audio)"}` +
-      (debugNames ? " + names" : "")
+      `mode: ${useBasic ? "basic" : "hifi"}` + (debugNames ? " + names" : "")
     );
     if (context) {
       lines.push(
@@ -125,6 +106,7 @@ function setupDebug() {
 
 async function setup() {
   button.disabled = true;
+  stopButton.disabled = true;
 
   const ids = ["deck-a", "deck-b"];
   if (useBasic) {
@@ -156,14 +138,11 @@ async function setup() {
     radio = new RandomRadio(stations, decks, ui);
     if (debug) window.__radio = { radio, decks, ui, context, useBasic };
     stationLabel.textContent = "";
-    statusLabel.textContent = "";
-    updateMediaSession();
     button.disabled = false;
+    stopButton.disabled = false;
   } catch (error) {
     console.error(error);
-    stationLabel.textContent = "Could not load stations";
-    stationLabel.classList.add("show");
-    statusLabel.textContent = String(error.message || error);
+    button.dataset.state = "error";
   }
 }
 
