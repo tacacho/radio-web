@@ -31,16 +31,6 @@ function risingCurve(points = EQ_POINTS) {
 const EQ = equalPowerCurves();
 const RISE = risingCurve();
 
-function softClipCurve(samples = 4096, drive = 1.5) {
-  const curve = new Float32Array(samples);
-  const norm = Math.tanh(drive);
-  for (let i = 0; i < samples; i += 1) {
-    const x = (2 * i) / (samples - 1) - 1;
-    curve[i] = Math.tanh(drive * x) / norm;
-  }
-  return curve;
-}
-
 export class Deck {
   constructor(element, context, destination) {
     this.el = element;
@@ -54,29 +44,20 @@ export class Deck {
     this.source = context.createMediaElementSource(this.el);
 
     // Gentle level control: quiet stations and loud adverts end up closer
-    // together, mirroring the Pi's dynaudnorm + acompressor intent.
+    // together. No makeup gain and no waveshaper: on mobile the oversampled
+    // shaper was adding distortion and CPU cost.
     this.compressor = context.createDynamicsCompressor();
-    this.compressor.threshold.value = -18;
+    this.compressor.threshold.value = -20;
     this.compressor.knee.value = 20;
     this.compressor.ratio.value = 4;
     this.compressor.attack.value = 0.01;
     this.compressor.release.value = 0.25;
 
-    this.makeup = context.createGain();
-    this.makeup.gain.value = 1.3;
-
-    // Soft clip catches peaks the compressor lets through.
-    this.shaper = context.createWaveShaper();
-    this.shaper.curve = softClipCurve();
-    this.shaper.oversample = "4x";
-
     this.gain = context.createGain();
     this.gain.gain.value = 0;
 
     this.source.connect(this.compressor);
-    this.compressor.connect(this.makeup);
-    this.makeup.connect(this.shaper);
-    this.shaper.connect(this.gain);
+    this.compressor.connect(this.gain);
     this.gain.connect(destination);
   }
 

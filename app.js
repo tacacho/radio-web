@@ -1,5 +1,5 @@
-import { Deck } from "./audio.js?v=4";
-import { RandomRadio } from "./controller.js?v=4";
+import { Deck } from "./audio.js?v=5";
+import { RandomRadio } from "./controller.js?v=5";
 
 const button = document.getElementById("random");
 const infoButton = document.getElementById("info");
@@ -91,6 +91,11 @@ function setupDebug() {
       (deck, index) => `${index ? "B" : "A"} ${deck.debugLine()}`
     );
     lines.push(`status: ${statusLabel.textContent || "-"}`);
+    lines.push(
+      `ctx: ${context.state} ${context.sampleRate}Hz ` +
+      `base=${(context.baseLatency || 0).toFixed(3)}s ` +
+      `out=${(context.outputLatency || 0).toFixed(3)}s`
+    );
     debugEl.textContent = lines.join("\n");
   }, 250);
 }
@@ -98,10 +103,20 @@ function setupDebug() {
 async function setup() {
   button.disabled = true;
 
-  context = new AudioContext();
+  context = new AudioContext({ latencyHint: "playback" });
   const master = context.createGain();
-  master.gain.value = 0.9;
-  master.connect(context.destination);
+  master.gain.value = 0.8;
+
+  // Master limiter: during a crossfade two full-scale streams sum, so the
+  // output would otherwise clip and sound crunchy on phones.
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.005;
+  limiter.release.value = 0.2;
+  master.connect(limiter);
+  limiter.connect(context.destination);
 
   decks = ["deck-a", "deck-b"].map(
     (id) => new Deck(document.getElementById(id), context, master)

@@ -21,8 +21,14 @@ KEEP = [
 ]
 
 # The Pi list uses http for NTS2; GitHub Pages is https-only.
+# SomaFM's 32 kbps stream sounds crunchy on phone speakers; use 128 kbps MP3.
 URL_OVERRIDES = {
     "nts2": "https://stream-relay-geo.ntslive.net/stream2",
+    "somafm-drone": "https://ice2.somafm.com/dronezone-128-mp3",
+}
+
+NAME_OVERRIDES = {
+    "somafm-drone": "SomaFM Drone Zone",
 }
 
 
@@ -37,7 +43,7 @@ def main():
             continue
         stations.append({
             "id": station["id"],
-            "name": station["name"],
+            "name": NAME_OVERRIDES.get(station_id, station["name"]),
             "url": URL_OVERRIDES.get(station_id, station["url"]),
         })
     payload = {"version": 1, "stations": stations}
