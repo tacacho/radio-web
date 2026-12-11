@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Radio waves">
+  <rect width="512" height="512" rx="96" fill="#1e1e2e"/>
+  <circle cx="256" cy="316" r="46" fill="#a6e3a1"/>
+  <path d="M160 316a96 96 0 0 1 192 0" fill="none" stroke="#a6e3a1" stroke-width="26" stroke-linecap="round" opacity="0.8"/>
+  <path d="M104 316a152 152 0 0 1 304 0" fill="none" stroke="#89b4fa" stroke-width="22" stroke-linecap="round" opacity="0.55"/>
+  <line x1="256" y1="316" x2="336" y2="196" stroke="#f9e2af" stroke-width="18" stroke-linecap="round"/>
+</svg>
