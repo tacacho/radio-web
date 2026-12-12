@@ -1,5 +1,5 @@
-import { Deck, ElementDeck } from "./audio.js?v=16";
-import { RandomRadio } from "./controller.js?v=16";
+import { Deck, ElementDeck } from "./audio.js?v=17";
+import { RandomRadio } from "./controller.js?v=17";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");
@@ -31,14 +31,20 @@ function normaliseTag(hash) {
   return decodeURIComponent(hash.replace(/^#/, "")).trim().toLowerCase();
 }
 
+function defaultPool() {
+  return stations.filter((station) => !station.hidden);
+}
+
 function resolveTheme() {
   const tag = normaliseTag(location.hash);
-  if (!tag || tag === "all") return { tag: tag || null, stations };
+  if (!tag || tag === "all") return { tag: tag || null, stations: defaultPool() };
   const theme = themes[tag];
-  if (!theme || !Array.isArray(theme.stations)) return { tag: null, stations };
+  if (!theme || !Array.isArray(theme.stations)) {
+    return { tag: null, stations: defaultPool() };
+  }
   const ids = new Set(theme.stations);
   const pool = stations.filter((station) => ids.has(station.id));
-  if (!pool.length) return { tag: null, stations };
+  if (!pool.length) return { tag: null, stations: defaultPool() };
   return { tag, stations: pool };
 }
 

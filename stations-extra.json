@@ -14,6 +14,17 @@
       "id": "dr-dicks-dub-shack",
       "name": "Dr Dick's Dub Shack",
       "url": "https://streamer.radio.co/s0635c8b0d/listen"
+    },
+    {
+      "id": "feel-jah-fm",
+      "name": "Feel Jah FM",
+      "url": "https://solid9.streamupsolutions.com/proxy/aceycmcz?mp=/stream"
+    },
+    {
+      "id": "bbc-ws",
+      "name": "BBC World Service",
+      "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+      "hidden": true
     }
   ]
 }

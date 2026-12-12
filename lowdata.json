@@ -1,0 +1,376 @@
+{
+  "stations": [
+    {
+      "id": "somafm32-beatblender",
+      "name": "Beat Blender 32",
+      "url": "https://ice5.somafm.com/beatblender-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-brfm",
+      "name": "Black Rock FM 32",
+      "url": "https://ice5.somafm.com/brfm-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-bootliquor",
+      "name": "Boot Liquor 32",
+      "url": "https://ice5.somafm.com/bootliquor-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-bossa",
+      "name": "Bossa Beyond 32",
+      "url": "https://ice5.somafm.com/bossa-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-chillits",
+      "name": "Chillits Radio 32",
+      "url": "https://ice5.somafm.com/chillits-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-christmas",
+      "name": "Christmas Lounge 32",
+      "url": "https://ice5.somafm.com/christmas-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-xmasrocks",
+      "name": "Christmas Rocks! 32",
+      "url": "https://ice5.somafm.com/xmasrocks-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-cliqhop",
+      "name": "cliqhop idm 32",
+      "url": "https://ice5.somafm.com/cliqhop-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-covers",
+      "name": "Covers 32",
+      "url": "https://ice5.somafm.com/covers-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-darkzone",
+      "name": "The Dark Zone 32",
+      "url": "https://ice5.somafm.com/darkzone-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-deepspaceone",
+      "name": "Deep Space One 32",
+      "url": "https://ice5.somafm.com/deepspaceone-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-defcon",
+      "name": "DEF CON Radio 32",
+      "url": "https://ice5.somafm.com/defcon-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-deptstore",
+      "name": "Department Store Christmas 32",
+      "url": "https://ice5.somafm.com/deptstore-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-digitalis",
+      "name": "Digitalis 32",
+      "url": "https://ice5.somafm.com/digitalis-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-doomed",
+      "name": "Doomed 32",
+      "url": "https://ice5.somafm.com/doomed-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-dronezone",
+      "name": "Drone Zone 32",
+      "url": "https://ice5.somafm.com/dronezone-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-dz2",
+      "name": "Drone Zone 2 32",
+      "url": "https://ice5.somafm.com/dz2-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-dubstep",
+      "name": "Dub Step Beyond 32",
+      "url": "https://ice5.somafm.com/dubstep-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-fluid",
+      "name": "Fluid 32",
+      "url": "https://ice5.somafm.com/fluid-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-folkfwd",
+      "name": "Folk Forward 32",
+      "url": "https://ice5.somafm.com/folkfwd-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-groovesalad",
+      "name": "Groove Salad 32",
+      "url": "https://ice5.somafm.com/groovesalad-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-groovesalad2",
+      "name": "Groove Salad 2 32",
+      "url": "https://ice5.somafm.com/groovesalad2-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-gsclassic",
+      "name": "Groove Salad Classic 32",
+      "url": "https://ice5.somafm.com/gsclassic-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-reggae",
+      "name": "Heavyweight Reggae 32",
+      "url": "https://ice5.somafm.com/reggae-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-illstreet",
+      "name": "Illinois Street Lounge 32",
+      "url": "https://ice5.somafm.com/illstreet-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-insound",
+      "name": "The In-Sound 32",
+      "url": "https://ice5.somafm.com/insound-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-indiepop",
+      "name": "Indie Pop Rocks! 32",
+      "url": "https://ice5.somafm.com/indiepop-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-jollysoul",
+      "name": "Jolly Ol' Soul 32",
+      "url": "https://ice5.somafm.com/jollysoul-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-seventies",
+      "name": "Left Coast 70s 32",
+      "url": "https://ice5.somafm.com/seventies-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-lush",
+      "name": "Lush 32",
+      "url": "https://ice5.somafm.com/lush-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-metal",
+      "name": "Metal Detector 32",
+      "url": "https://ice5.somafm.com/metal-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-missioncontrol",
+      "name": "Mission Control 32",
+      "url": "https://ice5.somafm.com/missioncontrol-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-n5md",
+      "name": "n5MD Radio 32",
+      "url": "https://ice5.somafm.com/n5md-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-poptron",
+      "name": "PopTron 32",
+      "url": "https://ice5.somafm.com/poptron-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-secretagent",
+      "name": "Secret Agent 32",
+      "url": "https://ice5.somafm.com/secretagent-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-7soul",
+      "name": "Seven Inch Soul 32",
+      "url": "https://ice5.somafm.com/7soul-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-sf1033",
+      "name": "SF 10-33 32",
+      "url": "https://ice5.somafm.com/sf1033-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-sfinsf",
+      "name": "SF in SF 32",
+      "url": "https://ice5.somafm.com/sfinsf-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-scanner",
+      "name": "SF Police Scanner 32",
+      "url": "https://ice5.somafm.com/scanner-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-live",
+      "name": "SomaFM Live 32",
+      "url": "https://ice5.somafm.com/live-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-specials",
+      "name": "SomaFM Specials 32",
+      "url": "https://ice5.somafm.com/specials-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-sonicuniverse",
+      "name": "Sonic Universe 32",
+      "url": "https://ice5.somafm.com/sonicuniverse-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-spacestation",
+      "name": "Space Station Soma 32",
+      "url": "https://ice5.somafm.com/spacestation-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-suburbsofgoa",
+      "name": "Suburbs of Goa 32",
+      "url": "https://ice5.somafm.com/suburbsofgoa-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-synphaera",
+      "name": "Synphaera Radio 32",
+      "url": "https://ice5.somafm.com/synphaera-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-thistle",
+      "name": "ThistleRadio 32",
+      "url": "https://ice5.somafm.com/thistle-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-tikitime",
+      "name": "Tiki Time 32",
+      "url": "https://ice5.somafm.com/tikitime-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-thetrip",
+      "name": "The Trip 32",
+      "url": "https://ice5.somafm.com/thetrip-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-u80s",
+      "name": "Underground 80s 32",
+      "url": "https://ice5.somafm.com/u80s-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-vaporwaves",
+      "name": "Vaporwaves 32",
+      "url": "https://ice5.somafm.com/vaporwaves-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "somafm32-xmasinfrisko",
+      "name": "Xmas in Frisko 32",
+      "url": "https://ice5.somafm.com/xmasinfrisko-32-aac",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-jb-99-9-fm-6522f6",
+      "name": "R\u00e1dio JB 99.9 FM",
+      "url": "https://27433.live.streamtheworld.com/JBFMAAC.aac",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-difusora-96-9-fm-4ccae1",
+      "name": "R\u00e1dio Difusora 96.9 FM",
+      "url": "https://8016.brasilstream.com.br/stream",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-universit-ria-unesp-105-7--c902fb",
+      "name": "R\u00e1dio Universit\u00e1ria UNESP 105.7 FM",
+      "url": "https://audio.tv.unesp.br/unespfm",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-liberdade-218dec",
+      "name": "R\u00e1dio Liberdade",
+      "url": "https://cast4.audiostream.com.br:2655/mp3",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-universit-ria-fm-104-7-ufes-e8b001",
+      "name": "Universit\u00e1ria FM 104.7 (UFES)",
+      "url": "https://everest.radionanet.com:8990/stream?1698969239317",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-grenal-07cb11",
+      "name": "R\u00e1dio Grenal",
+      "url": "https://grenal.audiostream.com.br:20000/aac",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-c98-3-the-bull-dbf3d3",
+      "name": "C98.3 The Bull",
+      "url": "https://ice41.securenetsystems.net/WCEF",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-buddha-radio-d96dbf",
+      "name": "Buddha Radio",
+      "url": "https://legacy.scahw.com.au/2buddha_32",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-pop-goiaba-uff-f1a222",
+      "name": "R\u00e1dio Pop Goiaba UFF",
+      "url": "https://s37.maxcast.com.br:8450/live?id=1698623926568",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-uerj-11d21f",
+      "name": "R\u00e1dio UERJ",
+      "url": "https://servidor22-3.brlogic.com:7404/live",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-energia-97-fm-b363ce",
+      "name": "R\u00e1dio Energia 97 FM",
+      "url": "https://streaming.inweb.com.br/energia",
+      "hidden": true
+    }
+  ]
+}
