@@ -21,6 +21,11 @@
       "url": "https://solid9.streamupsolutions.com/proxy/aceycmcz?mp=/stream"
     },
     {
+      "id": "ubuntufm-reggae",
+      "name": "UbuntuFM Reggae Radio",
+      "url": "https://streaming.coollective.nl:8443/UbuntuFMreggae"
+    },
+    {
       "id": "bbc-ws",
       "name": "BBC World Service",
       "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
