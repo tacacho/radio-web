@@ -24,6 +24,18 @@
   secret: `themes.json` is public and tags are guessable, so the URL is
   convenience, not security.
 
+- [ ] **Auto low-data.** If `navigator.connection.saveData` is on, or
+  `effectiveType` is `2g`/`slow-2g`, start in the `#lowdata` pool automatically.
+  The user can still switch themes from the six-tap menu.
+
+- [ ] **Failure-aware pool.** Remember which stations failed in this session and
+  deprioritise or skip them for a while, so the endless retry sweep does not keep
+  landing on the same dead stream.
+
+- [ ] **Cross-tab guard.** Use `BroadcastChannel` so only one tab of the site
+  plays at a time; a second tab pauses itself. Useful on phones where a
+  background tab keeps audio alive.
+
 - [ ] **Buffering diagnostics in the wild.** The debug panel (`?debug=1`) gives
   `rs/net/buf` values; keep collecting them from Firefox Focus on low-end
   phones to decide whether the native path needs a shorter crossfade or a
