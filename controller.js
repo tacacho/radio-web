@@ -1,14 +1,16 @@
 // Silent random station switching.
 //
-// Mirrors the Pi's Backspace action: pick a random music station, keep the old
-// one playing at full level until the new stream is confirmed live, then run a
-// long equal-power crossfade. Retry up to three candidates; if all fail, keep
-// the old station. No speech, no static.
+// Picks a random station, keeps the old one playing at full level until the
+// new stream is confirmed live, then runs a short equal-power crossfade.
+// Failed candidates are retried in endless sweeps. No speech, no static.
 
-const ATTEMPTS = 3;
-const READY_TIMEOUT_MS = 6000;
-const XFADE_SECONDS = 2.5;
-const FADE_IN_SECONDS = 2.0;
+import {
+  ATTEMPTS,
+  READY_TIMEOUT_MS,
+  XFADE_SECONDS,
+  FADE_IN_SECONDS,
+  PRESS_DEBOUNCE_MS,
+} from "./config.js?v=18";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -22,22 +24,21 @@ function shuffle(items) {
 }
 
 export class RandomRadio {
-  constructor(stations, decks, ui) {
+  constructor(stations, decks, ui, options = {}) {
     this.stations = stations;
     this.decks = decks;
     this.ui = ui;
+    this.debug = Boolean(options.debug);
     this.active = 0; // index of the deck holding the committed station
     this.current = null;
     this.resumeStation = null; // remembered across STOP
     this.generation = 0;
-    this.starting = false;
+    this._lastPress = 0;
+    this._abort = null;
   }
 
-  candidates(count) {
-    const pool = this.stations.filter(
-      (station) => !this.current || station.id !== this.current.id
-    );
-    return shuffle(pool).slice(0, count);
+  log(...args) {
+    if (this.debug) console.info("[radio]", ...args);
   }
 
   setStations(stations) {
@@ -49,13 +50,58 @@ export class RandomRadio {
     }
   }
 
+  stale(gen) {
+    return gen !== this.generation;
+  }
+
+  pool() {
+    let pool = this.stations.filter(
+      (station) => !this.current || station.id !== this.current.id
+    );
+    // A theme with a single station should replay it, not fail.
+    if (!pool.length) pool = this.stations.slice();
+    return pool;
+  }
+
+  async tryCandidate(deck, station, signal) {
+    deck.load(station);
+    let playError = null;
+    deck.play().catch((error) => {
+      playError = error;
+    });
+    const ready = await deck.waitUntilReady(READY_TIMEOUT_MS, signal);
+    if (ready) return "ready";
+    if (playError && playError.name === "NotAllowedError") return "blocked";
+    return "failed";
+  }
+
+  async commit(active, idle, station, gen) {
+    if (this.current) {
+      active.crossfadeTo(idle, XFADE_SECONDS);
+      await sleep(XFADE_SECONDS * 1000 + 100);
+    } else {
+      idle.fadeIn(FADE_IN_SECONDS);
+      await sleep(FADE_IN_SECONDS * 1000 + 100);
+    }
+    if (this.stale(gen)) return false;
+
+    active.stop();
+    this.active = 1 - this.active;
+    this.current = station;
+    this.resumeStation = null;
+    this.ui.station(station);
+    this.ui.state("playing");
+    this.log("playing", station.id);
+    return true;
+  }
+
   async press() {
-    if (this.starting) return;
+    const now = performance.now();
+    if (now - this._lastPress < PRESS_DEBOUNCE_MS) return;
+    this._lastPress = now;
+    if (this._abort) this._abort.abort();
 
-    const first = this.current === null;
-    if (first) this.starting = true;
     const gen = (this.generation += 1);
-
     const active = this.decks[this.active];
     const idle = this.decks[1 - this.active];
 
@@ -64,29 +110,23 @@ export class RandomRadio {
     active.restoreGain();
     idle.stop();
 
-    let pool = this.stations.filter(
-      (station) => !this.current || station.id !== this.current.id
-    );
-    // A theme with a single station should replay it, not fail.
-    if (!pool.length) pool = this.stations.slice();
+    const pool = this.pool();
     if (!pool.length) {
-      this.starting = false;
       this.ui.state("error");
-      console.warn("[radio] no other stations available");
+      console.warn("[radio] no stations available");
       return;
     }
 
     this.ui.state("tuning");
 
+    let preferred = this.resumeStation &&
+      this.stations.some((station) => station.id === this.resumeStation.id)
+      ? this.resumeStation
+      : null;
+    let round = 0;
+
     try {
-      // Keep trying until a new station actually plays. The current station
-      // stays audible the whole time.
-      let round = 0;
-      let preferred = this.resumeStation &&
-        this.stations.some((station) => station.id === this.resumeStation.id)
-        ? this.resumeStation
-        : null;
-      while (gen === this.generation) {
+      while (!this.stale(gen)) {
         let list = shuffle(pool).slice(0, ATTEMPTS);
         if (preferred) {
           // After STOP, the next press replays the station that was playing.
@@ -96,49 +136,23 @@ export class RandomRadio {
         }
 
         for (const station of list) {
-          if (gen !== this.generation) return;
+          if (this.stale(gen)) return;
+          const abort = new AbortController();
+          this._abort = abort;
+          const result = await this.tryCandidate(idle, station, abort.signal);
+          if (this.stale(gen)) return;
 
-          idle.load(station);
-
-          let playError = null;
-          idle.play().catch((error) => {
-            playError = error;
-          });
-          const ready = await idle.waitUntilReady(READY_TIMEOUT_MS);
-
-          if (gen !== this.generation) return;
-          if (!ready) {
-            if (playError && playError.name === "NotAllowedError") {
-              // Retrying cannot help until the user interacts again.
-              this.ui.state("error");
-              console.warn("[radio] playback blocked; tap again");
-              this.starting = false;
-              idle.stop();
-              return;
-            }
+          if (result === "ready") {
+            await this.commit(active, idle, station, gen);
+            return;
+          }
+          if (result === "blocked") {
+            this.ui.state("error");
+            console.warn("[radio] playback blocked; tap again");
             idle.stop();
-            continue;
+            return;
           }
-
-          if (this.current) {
-            active.crossfadeTo(idle, XFADE_SECONDS);
-            await sleep(XFADE_SECONDS * 1000 + 100);
-            if (gen !== this.generation) return;
-          } else {
-            idle.fadeIn(FADE_IN_SECONDS);
-            await sleep(FADE_IN_SECONDS * 1000 + 100);
-            if (gen !== this.generation) return;
-          }
-
-          active.stop();
-          this.active = 1 - this.active;
-          this.current = station;
-          this.resumeStation = null;
-          this.starting = false;
-          this.ui.station(station);
-          this.ui.state("playing");
-          console.info("[radio] playing", station.id);
-          return;
+          idle.stop();
         }
 
         round += 1;
@@ -148,15 +162,13 @@ export class RandomRadio {
     } catch (error) {
       // Never leave the UI stuck in the tuning colour if an audio call throws.
       console.error("[radio] switch failed", error);
-      this.starting = false;
       this.ui.state("error");
-      return;
     }
   }
 
   stop() {
     this.generation += 1;
-    this.starting = false;
+    if (this._abort) this._abort.abort();
     for (const deck of this.decks) deck.stop();
     // Remember what was on so the next press can resume it.
     if (this.current) this.resumeStation = this.current;
@@ -164,8 +176,6 @@ export class RandomRadio {
     this.active = 0;
     this.ui.station(null);
     this.ui.state("idle");
-    console.info("[radio] stopped");
+    this.log("stopped");
   }
 }
-
-export { ATTEMPTS, READY_TIMEOUT_MS, XFADE_SECONDS, FADE_IN_SECONDS };

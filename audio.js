@@ -6,9 +6,9 @@
 // Deck is the "hifi" path: each element routed through a compressor and a
 // gain node with scheduled equal-power crossfades. Enabled with ?hifi=1.
 
-const FADE_IN_SECONDS = 2.0;
+import { FADE_IN_SECONDS, RESTORE_SECONDS, TICK_MS } from "./config.js?v=18";
+
 const EQ_POINTS = 101;
-const TICK_MS = 50;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -46,10 +46,11 @@ function bufferedAhead(el) {
 
 // Ready means playing *and* actually advancing, so we never fade into a
 // stream that stalls the moment it starts.
-async function waitForAdvancingPlayback(el, timeoutMs) {
+async function waitForAdvancingPlayback(el, timeoutMs, signal) {
   const deadline = performance.now() + timeoutMs;
   let firstTime = null;
   while (performance.now() < deadline) {
+    if (signal && signal.aborted) return false;
     if (el.error) return false;
     if (el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA && !el.paused) {
       if (firstTime === null || el.currentTime < firstTime) {
@@ -99,8 +100,8 @@ export class ElementDeck {
     return this.el.play();
   }
 
-  waitUntilReady(timeoutMs) {
-    return waitForAdvancingPlayback(this.el, timeoutMs);
+  waitUntilReady(timeoutMs, signal) {
+    return waitForAdvancingPlayback(this.el, timeoutMs, signal);
   }
 
   _cancel() {
@@ -110,17 +111,33 @@ export class ElementDeck {
     }
   }
 
-  _rampTo(target, seconds) {
+  // One timer-driven fade used by both the ramp and the crossfade. A timer is
+  // deliberate: requestAnimationFrame stops in a background tab and could
+  // leave both stations playing.
+  _fade(step, seconds, partner = null) {
     this._cancel();
-    const from = this.el.volume;
+    if (partner) partner._cancel();
     const steps = Math.max(1, Math.round((seconds * 1000) / TICK_MS));
-    let step = 0;
-    this._timer = setInterval(() => {
-      step += 1;
-      const value = from + (target - from) * (step / steps);
-      this.el.volume = Math.min(1, Math.max(0, value));
-      if (step >= steps) this._cancel();
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 1;
+      step(i / steps);
+      if (i >= steps) {
+        clearInterval(timer);
+        if (this._timer === timer) this._timer = null;
+        if (partner && partner._timer === timer) partner._timer = null;
+      }
     }, TICK_MS);
+    this._timer = timer;
+    if (partner) partner._timer = timer;
+  }
+
+  _rampTo(target, seconds) {
+    const from = this.el.volume;
+    this._fade((fraction) => {
+      const value = from + (target - from) * fraction;
+      this.el.volume = Math.min(1, Math.max(0, value));
+    }, seconds);
   }
 
   fadeIn(seconds = FADE_IN_SECONDS) {
@@ -128,31 +145,19 @@ export class ElementDeck {
   }
 
   crossfadeTo(other, seconds) {
-    this._cancel();
-    other._cancel();
     const outStart = this.el.volume;
     const inStart = other.el.volume;
-    const steps = Math.max(1, Math.round((seconds * 1000) / TICK_MS));
-    let step = 0;
-    const timer = setInterval(() => {
-      step += 1;
-      const angle = (step / steps) * (Math.PI / 2);
+    this._fade((fraction) => {
+      const angle = fraction * (Math.PI / 2);
       this.el.volume = Math.min(1, outStart * Math.cos(angle));
       other.el.volume = Math.min(
         1, inStart + (1 - inStart) * Math.sin(angle)
       );
-      if (step >= steps) {
-        clearInterval(timer);
-        if (this._timer === timer) this._timer = null;
-        if (other._timer === timer) other._timer = null;
-      }
-    }, TICK_MS);
-    this._timer = timer;
-    other._timer = timer;
+    }, seconds, other);
   }
 
   restoreGain() {
-    this._rampTo(1, 0.15);
+    this._rampTo(1, RESTORE_SECONDS);
   }
 
   stop() {
@@ -166,7 +171,10 @@ export class ElementDeck {
 
   debugLine(showName = false) {
     const name = showName && this.station ? this.station.id : "-";
-    return describe(this.el, `${name.padEnd(16)} mode=basic vol=${this.el.volume.toFixed(2)}`);
+    return describe(
+      this.el,
+      `${name.padEnd(16)} mode=basic vol=${this.el.volume.toFixed(2)}`
+    );
   }
 }
 
@@ -214,8 +222,8 @@ export class Deck {
     return this.el.play();
   }
 
-  waitUntilReady(timeoutMs) {
-    return waitForAdvancingPlayback(this.el, timeoutMs);
+  waitUntilReady(timeoutMs, signal) {
+    return waitForAdvancingPlayback(this.el, timeoutMs, signal);
   }
 
   // Hard reset an automated param: drop every scheduled event (including a
@@ -269,7 +277,7 @@ export class Deck {
   restoreGain() {
     const param = this.gain.gain;
     const now = this.reset(param);
-    param.linearRampToValueAtTime(1, now + 0.15);
+    param.linearRampToValueAtTime(1, now + RESTORE_SECONDS);
   }
 
   stop() {
@@ -289,8 +297,39 @@ export class Deck {
 
   debugLine(showName = false) {
     const name = showName && this.station ? this.station.id : "-";
-    return describe(this.el, `${name.padEnd(16)} mode=hifi gain=${this.gain.gain.value.toFixed(2)}`);
+    return describe(
+      this.el,
+      `${name.padEnd(16)} mode=hifi gain=${this.gain.gain.value.toFixed(2)}`
+    );
   }
 }
 
-export { FADE_IN_SECONDS };
+// Build the deck pair in the mode the UI asked for.
+export function createDecks(elements, options = {}) {
+  if (options.basic !== false) {
+    return {
+      decks: elements.map((element) => new ElementDeck(element)),
+      context: null,
+    };
+  }
+
+  const context = new AudioContext({ latencyHint: "playback" });
+  const master = context.createGain();
+  master.gain.value = 0.8;
+
+  // Master limiter: during a crossfade two full-scale streams sum, so the
+  // output would otherwise clip and sound crunchy on phones.
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.005;
+  limiter.release.value = 0.2;
+  master.connect(limiter);
+  limiter.connect(context.destination);
+
+  return {
+    decks: elements.map((element) => new Deck(element, context, master)),
+    context,
+  };
+}

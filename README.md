@@ -4,9 +4,9 @@ One button. A random internet radio station, crossfaded silently.
 
 A browser version of the Raspberry Pi radio's **Backspace** action: pick a
 random music station, keep the old one playing at full level until the new
-stream is confirmed live, then run a 5 s equal-power crossfade. Up to three
-candidates are tried; if all fail, the old station keeps playing. No spoken
-station name, no tuning static.
+stream is confirmed live, then run a 2.5 s equal-power crossfade. Failed
+candidates are retried in endless sweeps; the old station keeps playing until
+a new one is confirmed. No spoken station name, no tuning static.
 
 ## Run locally
 
@@ -47,18 +47,20 @@ All paths are relative, so the app works from a subpath.
 ## How it works
 
 - `stations.json` holds the station pool: music stations from the Pi list plus
-  web-only additions from `stations-extra.json`. Talk stations are excluded
-  exactly like on the Pi.
+  web-only additions from `stations-extra.json` and the low-data pool. Talk
+  stations are excluded exactly like on the Pi.
 - `themes.json` maps a URL tag (for example `reggae`) to a subset of station
   IDs.
-- `audio.js` owns two `<audio>` decks. The default native path uses plain
-  elements and volume fades; `?hifi=1` routes them through a compressor and
-  scheduled equal-power gain curves instead.
+- `config.js` holds the shared timing and retry constants.
+- `audio.js` owns two `<audio>` decks and builds them with `createDecks()`.
+  The default native path uses plain elements and volume fades; `?hifi=1`
+  routes them through a compressor and scheduled equal-power gain curves.
 - `controller.js` owns the random selection, the 6 s readiness timeout, the
   endless retry sweep, and the generation counter that makes repeated presses
   safe. The current station keeps playing until a new one is confirmed live.
-- `app.js` wires the buttons, the eye toggle, the hidden theme menu and the
-  hash routing.
+- `themes.js` resolves the URL hash to a station pool, `themeMenu.js` builds
+  the hidden six-tap menu, `debug.js` renders the optional debug panel, and
+  `app.js` wires everything together.
 
 ## Themes
 
@@ -85,6 +87,8 @@ It reads `/home/opencode/radio/stations.json` by default; override with
 ## Known caveats
 
 - Ogg stations (`cashmere`, `radio-calico`) may not play in Safari.
+- Stations without a CORS header (currently Feel Jah FM) play in the default
+  mode but are silent with `?hifi=1`.
 - iOS Safari autoplay and background audio are more restrictive than Chrome or
   Firefox. Desktop and Android Chrome are the target.
 - Streams can go offline or change URL. The app retries and keeps the current

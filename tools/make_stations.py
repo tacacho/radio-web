@@ -17,9 +17,9 @@ LOWDATA = os.path.join(os.path.dirname(OUT), "lowdata.json")
 # Stations that answered with an Access-Control-Allow-Origin header.
 KEEP = [
     "noods", "bloop1", "cashmere", "dublab", "dream-chimney",
-    "rinse-france", "resonance", "nts-field", "netil", "wnyc", "nts1",
+    "rinse-france", "resonance", "nts-field", "netil", "nts1",
     "somafm-drone", "resonance-extra", "radio-calico", "soho", "refuge",
-    "voices", "nts2", "vpn",
+    "voices", "nts2", "vpn", "radio-relativa", "noiseblock",
 ]
 
 # The Pi list uses http for NTS2; GitHub Pages is https-only.

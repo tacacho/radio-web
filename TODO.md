@@ -18,42 +18,20 @@
   - GitHub Pages alone cannot provide the live shared-control version; the
     clock-schedule version is the only serverless option.
 
-- [ ] **Themed URLs.** Let a shared link select a station subset, e.g.
-  `tacacho.github.io/radio-web/#reggae` plays only reggae stations.
-  - A `themes.json` maps a tag to station IDs; the master `stations.json`
-    stays the single source of truth for names and URLs.
-  - Normalise the hash (trim, URL-decode, lowercase). Unknown or empty tags
-    fall back to the full pool.
-  - Listen for `hashchange`; the new theme applies to the next press, not to
-    the stream already playing.
-  - A single-station theme replays that station; missing station IDs are
-    ignored.
-  - STOP/PLAY resumes the remembered station only if it is still in the
-    active theme.
-  - The user supplies each theme's station list.
-  - Optional in-page theme switcher (a small menu or a hidden gesture) versus
-    hash-only URLs. Hash-only keeps the icon-only UI and is enough for
-    sharing. Themes are not truly secret: `themes.json` is public and tags
-    like `#reggae` are guessable, so treat the URL as convenience, not
-    security.
-  - Remember the last theme in `localStorage`, so a friend who opens the
-    reggae link stays in reggae across reloads and PWA launches (the manifest
-    `start_url` loses the hash otherwise).
-  - Provide an explicit "all stations" tag (or empty hash) to get back to the
-    full pool.
-  - The point is sharing: send `#reggae` to friends who like reggae so they
-    never hear dance music.
-  - Could also expose `#lowdata` as the 32 kbps pool.
-
-- [ ] **Low-data version.** A variant (or `?lowdata=1` mode) whose whole
-  station pool is SomaFM 32 kbps streams, to minimise bandwidth on slow or
-  metered connections. Needs a second station list; the current SomaFM entry
-  already points at a 128 kbps stream.
+- [ ] **Remember the last theme.** Store the active tag in `localStorage`, so a
+  friend who opens the reggae link stays in reggae across reloads and PWA
+  launches (the manifest `start_url` loses the hash otherwise). Themes are not
+  secret: `themes.json` is public and tags are guessable, so the URL is
+  convenience, not security.
 
 - [ ] **Buffering diagnostics in the wild.** The debug panel (`?debug=1`) gives
   `rs/net/buf` values; keep collecting them from Firefox Focus on low-end
   phones to decide whether the native path needs a shorter crossfade or a
   sequential handoff.
+
+- [ ] **Pick up 32 kbps alternative streams from webradiodb.** The low-data
+  generator only looks at each station's primary bitrate; stations that offer a
+  32 kbps alternative stream are skipped.
 
 ## To-do
 
@@ -61,4 +39,14 @@
 - [ ] Optional remote station-list updater so URLs can be fixed without a
       redeploy.
 - [ ] iOS Safari pass: Ogg stations (`cashmere`, `radio-calico`) and autoplay.
-- [ ] Make the crossfade duration a named constant / optional query override.
+- [ ] Make the crossfade duration a query override (it is now a named constant
+      in `config.js`).
+
+## Done
+
+- [x] **Themed URLs.** `#reggae`, `#lowdata`, `#all`; unknown or malformed tags
+  fall back to the default pool. A hidden six-tap menu lists the themes, and the
+  links can be shared.
+- [x] **Low-data version.** `#lowdata` holds the SomaFM 32 kbps pool, the usable
+  32 kbps webradiodb stations and BBC World Service. It is hidden from the
+  default pool.

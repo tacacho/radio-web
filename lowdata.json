@@ -371,6 +371,18 @@
       "name": "R\u00e1dio Energia 97 FM",
       "url": "https://streaming.inweb.com.br/energia",
       "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-ufmg-educativa-104-5-fm-20bd7a",
+      "name": "R\u00e1dio UFMG Educativa 104.5 FM",
+      "url": "https://ufmg.br/streamingradioaovivo/aovivo.mp3",
+      "hidden": true
+    },
+    {
+      "id": "wrdb-r-dio-hits-98-9-fm-campos-s-o-jo-9e6a57",
+      "name": "R\u00e1dio Hits 98.9 FM (Campos/S\u00e3o Jo\u00e3o da Barra)",
+      "url": "https://wz7.servidoresbrasil.com:8162/stream",
+      "hidden": true
     }
   ]
 }

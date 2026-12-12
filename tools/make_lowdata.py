@@ -11,11 +11,11 @@ updates the `lowdata` entry in themes.json. Manual theme entries such as
 """
 
 import hashlib
-import json
 import os
 import re
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+from common import fetch_json, load_json, probe, write_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "lowdata.json")
@@ -23,30 +23,8 @@ THEMES = os.path.join(ROOT, "themes.json")
 SOMAFM_CHANNELS = "https://somafm.com/channels.json"
 WEBRADIODB = ("https://raw.githubusercontent.com/jcorporation/webradiodb/"
               "master/docs/db/index/webradiodb-combined.min.json")
-UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 SOMAFM_HOSTS = ("ice5", "ice2", "ice6")
 GENERATED_PREFIXES = ("somafm32-", "wrdb-")
-
-
-def fetch_json(url, timeout=40):
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.load(response)
-
-
-def probe(url):
-    request = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        "Origin": "https://tacacho.github.io",
-        "Range": "bytes=0-0",
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=8) as response:
-            response.read(1)
-            return True
-    except Exception:
-        return False
 
 
 def somafm_stations():
@@ -104,14 +82,9 @@ def main():
         seen.add(station["url"])
         unique.append(station)
 
-    with open(OUT, "w") as handle:
-        json.dump({"stations": unique}, handle, indent=2)
-        handle.write("\n")
+    write_json(OUT, {"stations": unique})
 
-    themes = {}
-    if os.path.exists(THEMES):
-        with open(THEMES) as handle:
-            themes = json.load(handle)
+    themes = load_json(THEMES, {})
     entries = themes.setdefault("themes", {})
     existing = entries.get("lowdata", {}).get("stations", [])
     manual = [sid for sid in existing
@@ -119,9 +92,7 @@ def main():
     entries["lowdata"] = {
         "stations": manual + [station["id"] for station in unique],
     }
-    with open(THEMES, "w") as handle:
-        json.dump(themes, handle, indent=2)
-        handle.write("\n")
+    write_json(THEMES, themes)
 
     print("wrote %d low-data stations (%d manual theme entries)"
           % (len(unique), len(manual)))
