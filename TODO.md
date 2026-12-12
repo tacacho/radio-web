@@ -31,6 +31,18 @@
   - STOP/PLAY resumes the remembered station only if it is still in the
     active theme.
   - The user supplies each theme's station list.
+  - Optional in-page theme switcher (a small menu or a hidden gesture) versus
+    hash-only URLs. Hash-only keeps the icon-only UI and is enough for
+    sharing. Themes are not truly secret: `themes.json` is public and tags
+    like `#reggae` are guessable, so treat the URL as convenience, not
+    security.
+  - Remember the last theme in `localStorage`, so a friend who opens the
+    reggae link stays in reggae across reloads and PWA launches (the manifest
+    `start_url` loses the hash otherwise).
+  - Provide an explicit "all stations" tag (or empty hash) to get back to the
+    full pool.
+  - The point is sharing: send `#reggae` to friends who like reggae so they
+    never hear dance music.
   - Could also expose `#lowdata` as the 32 kbps pool.
 
 - [ ] **Low-data version.** A variant (or `?lowdata=1` mode) whose whole
