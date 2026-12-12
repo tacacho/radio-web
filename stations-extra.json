@@ -1,0 +1,19 @@
+{
+  "stations": [
+    {
+      "id": "somafm-reggae",
+      "name": "SomaFM Heavyweight Reggae",
+      "url": "https://ice5.somafm.com/reggae-32-aac"
+    },
+    {
+      "id": "alpha-boys",
+      "name": "Alpha Boys School Radio",
+      "url": "https://alphaboys-live.streamguys1.com/alphaboys.mp3"
+    },
+    {
+      "id": "dr-dicks-dub-shack",
+      "name": "Dr Dick's Dub Shack",
+      "url": "https://streamer.radio.co/s0635c8b0d/listen"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import os
 SRC = os.environ.get("RADIO_SRC", "/home/opencode/radio/stations.json")
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "stations.json")
+EXTRA = os.path.join(os.path.dirname(OUT), "stations-extra.json")
 
 # Stations that answered with an Access-Control-Allow-Origin header.
 KEEP = [
@@ -38,7 +39,10 @@ def main():
     by_id = {station["id"]: station for station in data["stations"]}
     stations = []
     for station_id in KEEP:
-        station = by_id[station_id]
+        station = by_id.get(station_id)
+        if station is None:
+            print("skip missing station: %s" % station_id)
+            continue
         if station.get("talk"):
             continue
         stations.append({
@@ -46,6 +50,20 @@ def main():
             "name": NAME_OVERRIDES.get(station_id, station["name"]),
             "url": URL_OVERRIDES.get(station_id, station["url"]),
         })
+    # Web-only stations live in stations-extra.json.
+    if os.path.exists(EXTRA):
+        with open(EXTRA) as handle:
+            extra = json.load(handle)
+        known = {station["id"] for station in stations}
+        for station in extra.get("stations", []):
+            if station["id"] in known:
+                continue
+            stations.append({
+                "id": station["id"],
+                "name": station["name"],
+                "url": station["url"],
+            })
+            known.add(station["id"])
     payload = {"version": 1, "stations": stations}
     with open(OUT, "w") as handle:
         json.dump(payload, handle, indent=2)

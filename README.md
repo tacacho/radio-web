@@ -46,16 +46,30 @@ All paths are relative, so the app works from a subpath.
 
 ## How it works
 
-- `stations.json` holds the 19-station pool: music stations that sent an
-  `Access-Control-Allow-Origin` header (required to route a stream through Web
-  Audio). Talk stations are excluded exactly like on the Pi.
-- `audio.js` owns two `<audio>` decks, each routed through a compressor, a
-  soft-clip limiter and a gain node. Crossfades use scheduled equal-power
-  curves on the gain params.
+- `stations.json` holds the station pool: music stations from the Pi list plus
+  web-only additions from `stations-extra.json`. Talk stations are excluded
+  exactly like on the Pi.
+- `themes.json` maps a URL tag (for example `reggae`) to a subset of station
+  IDs.
+- `audio.js` owns two `<audio>` decks. The default native path uses plain
+  elements and volume fades; `?hifi=1` routes them through a compressor and
+  scheduled equal-power gain curves instead.
 - `controller.js` owns the random selection, the 6 s readiness timeout, the
   endless retry sweep, and the generation counter that makes repeated presses
   safe. The current station keeps playing until a new one is confirmed live.
-- `app.js` wires the button, the UI and Media Session metadata.
+- `app.js` wires the buttons, the eye toggle, the hidden theme menu and the
+  hash routing.
+
+## Themes
+
+Open `https://<USER>.github.io/radio-web/#reggae` to restrict the random pool
+to the reggae stations. An unknown or empty tag falls back to all stations.
+`#all` always means the full pool.
+
+The theme menu is hidden: tap the page background six times quickly to show
+the list of theme links. To add a theme, add its station IDs to `themes.json`
+(and the stations themselves to `stations-extra.json` if they are not in the
+Pi list).
 
 ## Regenerate the station list
 

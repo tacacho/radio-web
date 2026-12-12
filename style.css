@@ -249,3 +249,42 @@ audio {
   white-space: pre;
   pointer-events: none;
 }
+
+/* Hidden six-tap menu of curated station themes. */
+.theme-menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(17, 17, 27, 0.8);
+}
+
+.theme-menu[hidden] {
+  display: none;
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface0);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark)
+    var(--bevel-light);
+}
+
+.theme-link {
+  display: block;
+  padding: 8px 14px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.theme-close {
+  width: 38px;
+  height: 38px;
+}

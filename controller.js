@@ -40,6 +40,15 @@ export class RandomRadio {
     return shuffle(pool).slice(0, count);
   }
 
+  setStations(stations) {
+    this.stations = stations;
+    // A remembered station from another theme must not leak into this one.
+    if (this.resumeStation &&
+        !stations.some((station) => station.id === this.resumeStation.id)) {
+      this.resumeStation = null;
+    }
+  }
+
   async press() {
     if (this.starting) return;
 
@@ -55,9 +64,11 @@ export class RandomRadio {
     active.restoreGain();
     idle.stop();
 
-    const pool = this.stations.filter(
+    let pool = this.stations.filter(
       (station) => !this.current || station.id !== this.current.id
     );
+    // A theme with a single station should replay it, not fail.
+    if (!pool.length) pool = this.stations.slice();
     if (!pool.length) {
       this.starting = false;
       this.ui.state("error");
@@ -71,7 +82,10 @@ export class RandomRadio {
       // Keep trying until a new station actually plays. The current station
       // stays audible the whole time.
       let round = 0;
-      let preferred = this.resumeStation;
+      let preferred = this.resumeStation &&
+        this.stations.some((station) => station.id === this.resumeStation.id)
+        ? this.resumeStation
+        : null;
       while (gen === this.generation) {
         let list = shuffle(pool).slice(0, ATTEMPTS);
         if (preferred) {
