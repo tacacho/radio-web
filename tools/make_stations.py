@@ -102,6 +102,7 @@ EXTRA_BITRATE = {
     "feel-jah-fm": 128,
     "ubuntufm-reggae": 128,
     "bbc-ws": 56,
+    "radio-alhara": 128,
 }
 
 

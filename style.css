@@ -61,12 +61,16 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   background: var(--surface0);
-  border: 2px solid;
+  border: 3px solid;
   border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark)
     var(--bevel-light);
+  box-shadow:
+    inset 2px 2px 0 var(--surface2),
+    inset -2px -2px 0 var(--crust),
+    8px 8px 0 var(--crust);
 }
 
 .controls {
@@ -82,12 +86,13 @@ body {
   padding: 0;
   border-radius: 0;
   cursor: pointer;
-  border: 2px solid;
+  border: 3px solid;
   border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark)
     var(--bevel-light);
   box-shadow:
-    inset 1px 1px 0 var(--surface2),
-    inset -1px -1px 0 var(--crust);
+    inset 2px 2px 0 var(--surface2),
+    inset -2px -2px 0 var(--crust),
+    6px 6px 0 var(--crust);
   background: var(--surface0);
   color: var(--text);
   font-family: inherit;
@@ -99,7 +104,14 @@ body {
 .chunky:active {
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light)
     var(--bevel-dark);
-  box-shadow: inset 1px 1px 0 var(--crust);
+  box-shadow:
+    inset 2px 2px 0 var(--crust),
+    2px 2px 0 var(--crust);
+}
+
+.chunky:active .icon,
+.chunky:active .transport {
+  transform: translate(2px, 2px);
 }
 
 .chunky:focus-visible {

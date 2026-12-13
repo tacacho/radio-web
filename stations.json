@@ -177,6 +177,13 @@
       "bitrate": 128
     },
     {
+      "id": "radio-alhara",
+      "name": "Radio Alhara",
+      "url": "https://stream.radioalhara.net/ra",
+      "flag": "\ud83c\uddf5\ud83c\uddf8",
+      "bitrate": 128
+    },
+    {
       "id": "bbc-ws",
       "name": "BBC World Service",
       "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",

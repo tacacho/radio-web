@@ -31,6 +31,12 @@
       "flag": "🇿🇦"
     },
     {
+      "id": "radio-alhara",
+      "name": "Radio Alhara",
+      "url": "https://stream.radioalhara.net/ra",
+      "flag": "🇵🇸"
+    },
+    {
       "id": "bbc-ws",
       "name": "BBC World Service",
       "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
