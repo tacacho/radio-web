@@ -3,32 +3,38 @@
     {
       "id": "somafm-reggae",
       "name": "SomaFM Heavyweight Reggae",
-      "url": "https://ice5.somafm.com/reggae-32-aac"
+      "url": "https://ice5.somafm.com/reggae-32-aac",
+      "flag": "🇺🇸"
     },
     {
       "id": "alpha-boys",
       "name": "Alpha Boys School Radio",
-      "url": "https://alphaboys-live.streamguys1.com/alphaboys.mp3"
+      "url": "https://alphaboys-live.streamguys1.com/alphaboys.mp3",
+      "flag": "🇯🇲"
     },
     {
       "id": "dr-dicks-dub-shack",
       "name": "Dr Dick's Dub Shack",
-      "url": "https://streamer.radio.co/s0635c8b0d/listen"
+      "url": "https://streamer.radio.co/s0635c8b0d/listen",
+      "flag": "🇧🇲"
     },
     {
       "id": "feel-jah-fm",
       "name": "Feel Jah FM",
-      "url": "https://solid9.streamupsolutions.com/proxy/aceycmcz?mp=/stream"
+      "url": "https://solid9.streamupsolutions.com/proxy/aceycmcz?mp=/stream",
+      "flag": "🇯🇲"
     },
     {
       "id": "ubuntufm-reggae",
       "name": "UbuntuFM Reggae Radio",
-      "url": "https://streaming.coollective.nl:8443/UbuntuFMreggae"
+      "url": "https://streaming.coollective.nl:8443/UbuntuFMreggae",
+      "flag": "🇿🇦"
     },
     {
       "id": "bbc-ws",
       "name": "BBC World Service",
       "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+      "flag": "🇬🇧",
       "hidden": true
     }
   ]

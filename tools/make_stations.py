@@ -33,6 +33,77 @@ NAME_OVERRIDES = {
     "somafm-drone": "SomaFM Drone Zone",
 }
 
+# ISO-3166 alpha-2 code per station ID, rendered as a flag on the list page.
+COUNTRY = {
+    "noods": "GB",
+    "bloop1": "GB",
+    "cashmere": "DE",
+    "dublab": "US",
+    "dream-chimney": "GB",
+    "rinse-france": "FR",
+    "wgxc": "US",
+    "here-goes": "US",
+    "resonance": "GB",
+    "bbc-ws": "GB",
+    "nts-field": "GB",
+    "netil": "GB",
+    "radio-relativa": "GB",
+    "wnyc": "US",
+    "nts1": "GB",
+    "somafm-drone": "US",
+    "resonance-extra": "GB",
+    "radio-calico": "US",
+    "radio-reloj": "CU",
+    "soho": "GB",
+    "tsac1": "US",
+    "refuge": "GB",
+    "voices": "GB",
+    "wfmu": "US",
+    "nts2": "GB",
+    "noiseblock": "GB",
+    "weather-warlock": "US",
+    "vpn": "GB",
+}
+
+
+def flag_emoji(code):
+    return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in code)
+
+
+# Stream bitrate in kbps, shown on the list page. Omitted when unknown.
+BITRATE = {
+    "noods": 128,
+    "bloop1": 128,
+    "cashmere": 192,
+    "dublab": 192,
+    "dream-chimney": 128,
+    "rinse-france": 128,
+    "resonance": 128,
+    "nts-field": 128,
+    "netil": 128,
+    "nts1": 128,
+    "somafm-drone": 128,
+    "resonance-extra": 128,
+    "radio-calico": 128,
+    "soho": 320,
+    "refuge": 128,
+    "voices": 128,
+    "nts2": 128,
+    "vpn": 128,
+    "radio-relativa": 64,
+    "noiseblock": 128,
+}
+
+# Extra stations from stations-extra.json: id -> kbps.
+EXTRA_BITRATE = {
+    "somafm-reggae": 32,
+    "alpha-boys": 128,
+    "dr-dicks-dub-shack": 192,
+    "feel-jah-fm": 128,
+    "ubuntufm-reggae": 128,
+    "bbc-ws": 56,
+}
+
 
 def main():
     with open(SRC) as handle:
@@ -46,11 +117,17 @@ def main():
             continue
         if station.get("talk"):
             continue
-        stations.append({
+        entry = {
             "id": station["id"],
             "name": NAME_OVERRIDES.get(station_id, station["name"]),
             "url": URL_OVERRIDES.get(station_id, station["url"]),
-        })
+        }
+        code = COUNTRY.get(station_id)
+        if code:
+            entry["flag"] = flag_emoji(code)
+        if station_id in BITRATE:
+            entry["bitrate"] = BITRATE[station_id]
+        stations.append(entry)
     # Web-only stations live in stations-extra.json and lowdata.json.
     known = {station["id"] for station in stations}
     for path in (EXTRA, LOWDATA):
@@ -66,6 +143,10 @@ def main():
                 "name": station["name"],
                 "url": station["url"],
             }
+            if station.get("flag"):
+                entry["flag"] = station["flag"]
+            if station["id"] in EXTRA_BITRATE:
+                entry["bitrate"] = EXTRA_BITRATE[station["id"]]
             if station.get("hidden"):
                 entry["hidden"] = True
             stations.append(entry)

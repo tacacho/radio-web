@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Silent Random Radio</title>
+    <meta name="theme-color" content="#1e1e2e" />
+    <meta name="description" content="Every station in the default random pool." />
+    <link rel="stylesheet" href="./style.css?v=18" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="stage station-list-page">
+      <div class="panel station-panel">
+        <p class="station-count" id="count">…</p>
+        <ul id="stations" class="station-list"></ul>
+        <button id="back" class="chunky back-button" type="button"
+                aria-label="Back">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" focusable="false">
+              <path d="M18 4 L8 14 L18 24 Z" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <script>
+      document.getElementById("back").addEventListener("click", () => {
+        if (history.length > 1) {
+          history.back();
+        } else {
+          location.href = "./";
+        }
+      });
+
+      (async () => {
+        const list = document.getElementById("stations");
+        const count = document.getElementById("count");
+        try {
+          const response = await fetch("./stations.json", { cache: "no-cache" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const data = await response.json();
+          const visible = (data.stations || []).filter((s) => !s.hidden);
+          for (const station of visible) {
+            const item = document.createElement("li");
+            const flag = document.createElement("span");
+            flag.className = "country-flag";
+            flag.setAttribute("aria-hidden", "true");
+            flag.textContent = station.flag || "";
+            const name = document.createElement("span");
+            name.className = "country-name";
+            name.textContent = station.name;
+            const rate = document.createElement("span");
+          rate.className = "country-rate";
+          rate.setAttribute("aria-hidden", "true");
+          rate.textContent = station.bitrate ? station.bitrate + "k" : "";
+          item.append(flag, name, rate);
+            list.appendChild(item);
+          }
+          count.textContent =
+            visible.length + (visible.length === 1 ? " station" : " stations");
+        } catch (error) {
+          count.textContent = "—";
+          console.error(error);
+        }
+      })();
+    </script>
+  </body>
+</html>
