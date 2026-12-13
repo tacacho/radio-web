@@ -1,8 +1,8 @@
-import { createDecks } from "./audio.js?v=22";
-import { RandomRadio } from "./controller.js?v=22";
-import { resolveTheme } from "./themes.js?v=22";
-import { openThemeMenu, closeThemeMenu } from "./themeMenu.js?v=22";
-import { setupDebug } from "./debug.js?v=22";
+import { createDecks } from "./audio.js?v=23";
+import { RandomRadio } from "./controller.js?v=23";
+import { resolveTheme } from "./themes.js?v=23";
+import { openThemeMenu, closeThemeMenu } from "./themeMenu.js?v=23";
+import { setupDebug } from "./debug.js?v=23";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");

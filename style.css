@@ -176,7 +176,40 @@ body {
   display: block;
 }
 
-/* Colour is the only feedback: no text, no animation. */
+/* Colour is the only feedback: no text, no geometry animation. The tuning
+   dots only change opacity, which the compositor handles without layout or
+   paint work. */
+.tuning-icon .dot {
+  animation: dot-fade 1.2s ease-in-out infinite;
+}
+
+.tuning-icon .dot-1 {
+  animation-delay: 0s;
+}
+
+.tuning-icon .dot-2 {
+  animation-delay: 0.2s;
+}
+
+.tuning-icon .dot-3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot-fade {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuning-icon .dot {
+    animation: none;
+  }
+}
 .random[data-state="tuning"] {
   background: var(--surface1);
   color: var(--subtext0);

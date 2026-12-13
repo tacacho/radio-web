@@ -215,13 +215,17 @@ def main():
         nav("?debug=1")
         style = json.loads(client.script("""
             const cs = getComputedStyle(document.getElementById('random'));
+            const dot = document.querySelector('.tuning-icon .dot');
             return JSON.stringify({
                 transition: cs.transitionDuration,
-                animation: cs.animationName,
+                buttonAnimation: cs.animationName,
+                dotAnimation: dot ? getComputedStyle(dot).animationName : null,
             });
         """))
         check("no transitions", style["transition"] == "0s", style)
-        check("no animations", style["animation"] == "none", style)
+        check("no button animations", style["buttonAnimation"] == "none", style)
+        check("tuning dots animate opacity only",
+              style["dotAnimation"] == "dot-fade", style)
 
         # --- eye toggle and truncation --------------------------------
         long_name = "A very long station name that should truncate inside the box"

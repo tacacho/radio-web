@@ -10,7 +10,7 @@ import {
   XFADE_SECONDS,
   FADE_IN_SECONDS,
   PRESS_DEBOUNCE_MS,
-} from "./config.js?v=22";
+} from "./config.js?v=23";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

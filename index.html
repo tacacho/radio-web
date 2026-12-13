@@ -6,7 +6,7 @@
     <title>Silent Random Radio</title>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="description" content="One button. A random internet radio station, crossfaded silently." />
-    <link rel="stylesheet" href="./style.css?v=22" />
+    <link rel="stylesheet" href="./style.css?v=23" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
@@ -23,9 +23,9 @@
             </span>
             <span class="transport tuning-icon" aria-hidden="true">
               <svg viewBox="0 0 28 28" focusable="false">
-                <circle cx="6" cy="14" r="3" />
-                <circle cx="14" cy="14" r="3" />
-                <circle cx="22" cy="14" r="3" />
+                <circle class="dot dot-1" cx="6" cy="14" r="3" />
+                <circle class="dot dot-2" cx="14" cy="14" r="3" />
+                <circle class="dot dot-3" cx="22" cy="14" r="3" />
               </svg>
             </span>
             <span class="transport shuffle-icon" aria-hidden="true">
@@ -80,6 +80,6 @@
     <audio id="deck-a" preload="none" playsinline></audio>
     <audio id="deck-b" preload="none" playsinline></audio>
 
-    <script type="module" src="./app.js?v=22"></script>
+    <script type="module" src="./app.js?v=23"></script>
   </body>
 </html>
