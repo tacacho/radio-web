@@ -144,18 +144,35 @@ body {
   fill: currentColor;
 }
 
-/* Play when idle, shuffle once a station is loaded or being picked. */
+/* Play when idle, tuning dots while picking, shuffle while playing. */
+.tuning-icon,
 .shuffle-icon {
   display: none;
 }
 
-.random[data-state="tuning"] .play-icon,
-.random[data-state="playing"] .play-icon {
+.random[data-state="tuning"] .play-icon {
   display: none;
 }
 
-.random[data-state="tuning"] .shuffle-icon,
+.random[data-state="tuning"] .tuning-icon {
+  display: block;
+}
+
+.random[data-state="playing"] .play-icon,
+.random[data-state="playing"] .tuning-icon {
+  display: none;
+}
+
 .random[data-state="playing"] .shuffle-icon {
+  display: block;
+}
+
+.random[data-state="error"] .play-icon,
+.random[data-state="error"] .shuffle-icon {
+  display: none;
+}
+
+.random[data-state="error"] .tuning-icon {
   display: block;
 }
 

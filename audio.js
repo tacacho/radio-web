@@ -6,7 +6,7 @@
 // Deck is the "hifi" path: each element routed through a compressor and a
 // gain node with scheduled equal-power crossfades. Enabled with ?hifi=1.
 
-import { FADE_IN_SECONDS, RESTORE_SECONDS, TICK_MS } from "./config.js?v=19";
+import { FADE_IN_SECONDS, RESTORE_SECONDS, TICK_MS } from "./config.js?v=21";
 
 const EQ_POINTS = 101;
 
