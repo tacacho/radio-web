@@ -1,8 +1,8 @@
-import { createDecks } from "./audio.js?v=23";
-import { RandomRadio } from "./controller.js?v=23";
-import { resolveTheme } from "./themes.js?v=23";
-import { openThemeMenu, closeThemeMenu } from "./themeMenu.js?v=23";
-import { setupDebug } from "./debug.js?v=23";
+import { createDecks } from "./audio.js?v=24";
+import { RandomRadio } from "./controller.js?v=24";
+import { resolveTheme } from "./themes.js?v=24";
+import { openThemeMenu, closeThemeMenu } from "./themeMenu.js?v=24";
+import { setupDebug } from "./debug.js?v=24";
 
 const button = document.getElementById("random");
 const stopButton = document.getElementById("stop");
@@ -95,7 +95,7 @@ function setMediaSession() {
   // Deliberately generic: the station name must not leak into OS media UI.
   if (!("mediaSession" in navigator) || !("MediaMetadata" in window)) return;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: "Silent Random Radio",
+    title: "radio-web",
     artist: "Internet radio",
   });
 }
