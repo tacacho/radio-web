@@ -178,8 +178,14 @@ body {
 
 /* Colour is the only feedback: no text, no animation. */
 .random[data-state="tuning"] {
-  background: var(--yellow);
-  color: var(--crust);
+  background: var(--surface1);
+  color: var(--subtext0);
+  border-color: var(--bevel-dark) var(--surface1) var(--surface1)
+    var(--bevel-dark);
+  box-shadow:
+    inset 2px 2px 0 var(--crust),
+    inset -2px -2px 0 var(--mantle),
+    2px 2px 0 var(--crust);
 }
 
 .random[data-state="playing"] {
